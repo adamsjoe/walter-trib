@@ -178,6 +178,13 @@ details a { color: var(--phosphor-dim); }
 </main>
 
 <script>
+// Random number in [0, 1) from crypto.getRandomValues, drawn 4096 at a time. Drop-in for Math.random().
+const randBuf = new Uint32Array(4096);
+let randNext = randBuf.length;
+function random() {
+  if (randNext === randBuf.length) { crypto.getRandomValues(randBuf); randNext = 0; }
+  return randBuf[randNext++] / 4294967296;
+}
 (() => {
   const ENTRIES = [
     [
@@ -310,9 +317,9 @@ details a { color: var(--phosphor-dim); }
 
   /* ---------- Stars ---------- */
   const stars = Array.from({ length: 420 }, () => ({
-    x: (Math.random() - 0.5) * 2.4,
-    y: (Math.random() - 0.5) * 2.4,
-    z: 0.08 + Math.random()
+    x: (random() - 0.5) * 2.4,
+    y: (random() - 0.5) * 2.4,
+    z: 0.08 + random()
   }));
 
   /* ---------- Scene state ---------- */
@@ -344,8 +351,8 @@ details a { color: var(--phosphor-dim); }
       if (!calm) s.z -= speed * dt;
       if (s.z < 0.06) {
         s.z = 1.08;
-        s.x = (Math.random() - 0.5) * 2.4;
-        s.y = (Math.random() - 0.5) * 2.4;
+        s.x = (random() - 0.5) * 2.4;
+        s.y = (random() - 0.5) * 2.4;
       }
       const k = Math.max(w, h) * 0.32;
       const x1 = vx + (s.x / s.z) * k, y1 = vy + (s.y / s.z) * k;
